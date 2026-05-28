@@ -1,0 +1,622 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Predictor de Precio de Autos Usados</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    >
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --ink: #111827;
+            --muted: #64748b;
+            --line: #d9e2ef;
+            --panel: #ffffff;
+            --surface: #f6f8fb;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --blue: #2563eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background: var(--surface);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            letter-spacing: 0;
+        }
+
+        .page-shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 40px;
+        }
+
+        .hero {
+            min-height: 320px;
+            display: grid;
+            align-items: end;
+            overflow: hidden;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 8px;
+            background:
+                linear-gradient(90deg, rgba(246, 248, 251, 0.95) 0%, rgba(246, 248, 251, 0.82) 40%, rgba(246, 248, 251, 0.12) 74%),
+                url("{% static 'predictor/img/vehicle-hero.png' %}") center / cover no-repeat;
+        }
+
+        .hero-content {
+            max-width: 620px;
+            padding: 34px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            color: var(--accent-dark);
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 560px;
+            margin: 0;
+            font-size: clamp(2.15rem, 4vw, 4.4rem);
+            line-height: 0.98;
+            font-weight: 850;
+            letter-spacing: 0;
+        }
+
+        .hero-copy {
+            max-width: 500px;
+            margin: 16px 0 0;
+            color: #334155;
+            font-size: 1.02rem;
+            line-height: 1.6;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.75fr);
+            gap: 18px;
+            align-items: start;
+            margin-top: 18px;
+        }
+
+        .form-panel,
+        .result-panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-panel {
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .panel-subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 0 12px;
+            border: 1px solid #b7e4dc;
+            border-radius: 999px;
+            color: var(--accent-dark);
+            background: #ecfdf5;
+            font-size: 0.86rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            padding-top: 22px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #1f2937;
+            font-size: 0.92rem;
+            font-weight: 750;
+        }
+
+        .field-label i {
+            color: var(--blue);
+            font-size: 1rem;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 48px;
+            border-color: #cbd5e1;
+            border-radius: 8px;
+            color: var(--ink);
+            background-color: #fbfdff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+        }
+
+        .helper {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            grid-column: 1 / -1;
+            padding-top: 8px;
+        }
+
+        .btn-predict {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 50px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .btn-predict:hover {
+            background: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .result-panel {
+            position: sticky;
+            top: 18px;
+            overflow: hidden;
+        }
+
+        .result-top {
+            padding: 22px;
+            border-bottom: 1px solid var(--line);
+            background: #f8fafc;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .price-box {
+            padding: 24px 22px;
+        }
+
+        .price-label {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .price-value {
+            margin: 0;
+            color: var(--accent-dark);
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1;
+            font-weight: 900;
+        }
+
+        .empty-result {
+            padding: 24px 22px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .metric {
+            min-height: 76px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 1.05rem;
+            line-height: 1.2;
+        }
+
+        .metric span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        @media (max-width: 920px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .result-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-shell {
+                width: min(100% - 24px, 1180px);
+                padding-top: 14px;
+            }
+
+            .hero {
+                min-height: 360px;
+                background:
+                    linear-gradient(180deg, rgba(246, 248, 251, 0.98) 0%, rgba(246, 248, 251, 0.86) 56%, rgba(246, 248, 251, 0.28) 100%),
+                    url("{% static 'predictor/img/vehicle-hero.png' %}") center / cover no-repeat;
+            }
+
+            .hero-content {
+                padding: 24px;
+            }
+
+            .form-panel {
+                padding: 18px;
+            }
+
+            .panel-header,
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .status-chip,
+            .btn-predict {
+                width: 100%;
+            }
+
+            .form-grid,
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page-shell">
+    <section class="hero" aria-label="Predictor de precio de autos usados">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                Modelo ML de valoración
+            </div>
+            <h1>Predictor de Precio de Autos Usados</h1>
+            <p class="hero-copy">
+                Ingresa las características del vehículo y obtén una estimación rápida para comparar, negociar o validar una oferta.
+            </p>
+        </div>
+    </section>
+
+    <section class="workspace">
+        <div class="form-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Datos del vehículo</h2>
+                    <p class="panel-subtitle">Completa la ficha técnica y comercial del auto.</p>
+                </div>
+                <span class="status-chip">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    Listo para predecir
+                </span>
+            </div>
+
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label class="field-label" for="anio">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                        Año
+                    </label>
+                    <input id="anio" type="number" name="anio" class="form-control" min="1980" max="2026" placeholder="Ej. 2021" value="{{ request.POST.anio }}" required>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="kilometraje">
+                        <i class="bi bi-signpost-2" aria-hidden="true"></i>
+                        Kilometraje
+                    </label>
+                    <input id="kilometraje" type="number" name="kilometraje" class="form-control" min="0" step="1" placeholder="Ej. 48500" value="{{ request.POST.kilometraje }}" required>
+                    <div class="helper">En kilómetros recorridos.</div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="cilindrada">
+                        <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+                        Cilindrada
+                    </label>
+                    <input id="cilindrada" type="number" step="0.1" min="0.6" name="cilindrada" class="form-control" placeholder="Ej. 2.0" value="{{ request.POST.cilindrada }}" required>
+                    <div class="helper">Litros del motor.</div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="cilindros">
+                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+                        Cilindros
+                    </label>
+                    <select id="cilindros" name="cilindros" class="form-select">
+                        <option value="4" {% if request.POST.cilindros == "4" %}selected{% endif %}>4 cilindros</option>
+                        <option value="6" {% if request.POST.cilindros == "6" %}selected{% endif %}>6 cilindros</option>
+                        <option value="8" {% if request.POST.cilindros == "8" %}selected{% endif %}>8 cilindros</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="marca">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        Marca
+                    </label>
+                    <select id="marca" name="marca" class="form-select" required>
+                        {% for marca in marcas %}
+                        <option value="{{ marca }}" {% if marca == marca_seleccionada %}selected{% endif %}>
+                            {{ marca }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="modelo">
+                        <i class="bi bi-car-front" aria-hidden="true"></i>
+                        Modelo
+                    </label>
+                    <select id="modelo" name="modelo" class="form-select" data-selected="{{ modelo_seleccionado|default:'' }}" required>
+                        <option value="">Selecciona una marca primero</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="combustible">
+                        <i class="bi bi-droplet" aria-hidden="true"></i>
+                        Combustible
+                    </label>
+                    <select id="combustible" name="combustible" class="form-select" data-selected="{{ combustible_seleccionado|default:'' }}" required>
+                        <option value="">Selecciona un modelo primero</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="transmision">
+                        <i class="bi bi-gear-wide-connected" aria-hidden="true"></i>
+                        Transmisión
+                    </label>
+                    <select id="transmision" name="transmision" class="form-select">
+                        <option value="Automatica" {% if request.POST.transmision == "Automatica" %}selected{% endif %}>Automática</option>
+                        <option value="Manual" {% if request.POST.transmision == "Manual" %}selected{% endif %}>Manual</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label class="field-label" for="accidente">
+                        <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+                        Historial de accidente
+                    </label>
+                    <select id="accidente" name="accidente" class="form-select">
+                        <option value="0" {% if request.POST.accidente == "0" %}selected{% endif %}>No registra accidente</option>
+                        <option value="1" {% if request.POST.accidente == "1" %}selected{% endif %}>Sí registra accidente</option>
+                    </select>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-predict" type="submit">
+                        <i class="bi bi-magic" aria-hidden="true"></i>
+                        Predecir precio
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="result-panel" aria-label="Resultado de la predicción">
+            <div class="result-top">
+                <h2 class="result-title">
+                    <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                    Resultado estimado
+                </h2>
+            </div>
+
+            {% if precio %}
+            <div class="price-box">
+                <p class="price-label">Precio de mercado</p>
+                <h3 class="price-value">{{ precio }}</h3>
+                <div class="metrics" aria-label="Resumen del vehículo consultado">
+                    <div class="metric">
+                        <strong>{{ request.POST.anio }}</strong>
+                        <span>Año</span>
+                    </div>
+                    <div class="metric">
+                        <strong>{{ request.POST.kilometraje }}</strong>
+                        <span>Kilometraje</span>
+                    </div>
+                    <div class="metric">
+                        <strong>{{ request.POST.marca }}</strong>
+                        <span>Marca</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-result">
+                El precio estimado aparecerá aquí después de enviar el formulario.
+            </div>
+            {% endif %}
+        </aside>
+    </section>
+</main>
+
+{{ modelos_por_marca|json_script:"modelos-por-marca" }}
+{{ modelos_por_anio_marca|json_script:"modelos-por-anio-marca" }}
+{{ combustibles_por_modelo|json_script:"combustibles-por-modelo" }}
+<script>
+    const modelosPorMarca = JSON.parse(document.getElementById("modelos-por-marca").textContent);
+    const modelosPorAnioMarca = JSON.parse(document.getElementById("modelos-por-anio-marca").textContent);
+    const combustiblesPorModelo = JSON.parse(document.getElementById("combustibles-por-modelo").textContent);
+    const anioInput = document.getElementById("anio");
+    const marcaSelect = document.getElementById("marca");
+    const modeloSelect = document.getElementById("modelo");
+    const combustibleSelect = document.getElementById("combustible");
+
+    function llenarModelos() {
+        const anio = anioInput.value;
+        const marca = marcaSelect.value;
+        const modeloGuardado = modeloSelect.dataset.selected;
+        const modelosPorAnio = modelosPorAnioMarca[anio] && modelosPorAnioMarca[anio][marca];
+        const modelos = modelosPorAnio || modelosPorMarca[marca] || [];
+        const filtradoPorAnio = Boolean(modelosPorAnio);
+        let tieneModeloSeleccionado = false;
+
+        modeloSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = modelos.length ? "Selecciona un modelo" : "No hay modelos disponibles para ese año";
+        placeholder.disabled = true;
+        modeloSelect.appendChild(placeholder);
+
+        modelos.forEach((modelo) => {
+            const option = document.createElement("option");
+            option.value = modelo;
+            option.textContent = modelo;
+            if (modelo === modeloGuardado) {
+                option.selected = true;
+                tieneModeloSeleccionado = true;
+            }
+            modeloSelect.appendChild(option);
+        });
+
+        placeholder.selected = !tieneModeloSeleccionado;
+        modeloSelect.disabled = !modelos.length;
+        modeloSelect.title = filtradoPorAnio
+            ? "Modelos disponibles para el año y marca seleccionados"
+            : "Ingresa un año para filtrar los modelos";
+        llenarCombustibles();
+    }
+
+    function llenarCombustibles() {
+        const marca = marcaSelect.value;
+        const modelo = modeloSelect.value;
+        const combustibleGuardado = combustibleSelect.dataset.selected;
+        const combustibles = (combustiblesPorModelo[marca] && combustiblesPorModelo[marca][modelo]) || [];
+        let tieneCombustibleSeleccionado = false;
+
+        combustibleSelect.innerHTML = "";
+        combustibleSelect.disabled = !combustibles.length;
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = combustibles.length ? "Selecciona combustible" : "No hay combustibles disponibles";
+        placeholder.disabled = true;
+        combustibleSelect.appendChild(placeholder);
+
+        combustibles.forEach((combustible) => {
+            const option = document.createElement("option");
+            option.value = combustible;
+            option.textContent = combustible === "Hibrido" ? "Híbrido" : combustible;
+            if (combustible === combustibleGuardado) {
+                option.selected = true;
+                tieneCombustibleSeleccionado = true;
+            }
+            combustibleSelect.appendChild(option);
+        });
+
+        if (!tieneCombustibleSeleccionado && combustibles.length) {
+            combustibleSelect.options[1].selected = true;
+        } else {
+            placeholder.selected = !tieneCombustibleSeleccionado;
+        }
+    }
+
+    marcaSelect.addEventListener("change", () => {
+        modeloSelect.dataset.selected = "";
+        combustibleSelect.dataset.selected = "";
+        llenarModelos();
+    });
+
+    anioInput.addEventListener("input", () => {
+        modeloSelect.dataset.selected = "";
+        combustibleSelect.dataset.selected = "";
+        llenarModelos();
+    });
+
+    modeloSelect.addEventListener("change", () => {
+        combustibleSelect.dataset.selected = "";
+        llenarCombustibles();
+    });
+
+    llenarModelos();
+</script>
+</body>
+</html>
